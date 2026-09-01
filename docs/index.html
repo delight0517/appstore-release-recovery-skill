@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>appstore-release-recovery — a Claude Code skill</title>
+<meta name="description" content="A Claude Code skill that turns an App Store / Mac App Store rejection into a fix-and-resubmit plan." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f4f5f7;
+    --bg-code: #f0f1f4;
+    --fg: #16181d;
+    --fg-soft: #5b6270;
+    --border: #e2e4e9;
+    --accent: #0b6bcb;
+    --accent-soft: #e5f0fb;
+    --radius: 14px;
+    --maxw: 860px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1014;
+      --bg-soft: #161a21;
+      --bg-code: #1a1f28;
+      --fg: #e9ebf0;
+      --fg-soft: #99a1b0;
+      --border: #262c37;
+      --accent: #5aa2f0;
+      --accent-soft: #16232f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+  code, pre, .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  header {
+    padding: 96px 0 64px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.15;
+    margin: 0 0 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .lede { font-size: 1.2rem; color: var(--fg-soft); margin: 0 0 32px; max-width: 42ch; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    background: var(--bg-soft);
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 20px;
+  }
+  h3 { font-size: 1.05rem; font-weight: 600; margin: 28px 0 8px; }
+  p { margin: 0 0 16px; }
+  ul { margin: 0 0 16px; padding-left: 22px; }
+  li { margin: 6px 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card h3 { margin-top: 0; }
+  .card p { font-size: 0.95rem; color: var(--fg-soft); margin: 0; }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: "JetBrains Mono", monospace;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 0 0 16px;
+  }
+  .step { display: flex; gap: 16px; margin: 0 0 20px; }
+  .step .n {
+    flex: 0 0 auto;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .step .body { margin-top: 2px; }
+  .step .body p { margin: 0; color: var(--fg-soft); font-size: 0.97rem; }
+  .step .body strong { color: var(--fg); }
+
+  .placeholder {
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--fg-soft);
+    font-size: 0.9rem;
+    font-family: "JetBrains Mono", monospace;
+    background: var(--bg-soft);
+  }
+
+  footer {
+    padding: 48px 0 72px;
+    color: var(--fg-soft);
+    font-size: 0.9rem;
+  }
+  footer a { color: var(--accent); }
+  .ko { color: var(--fg-soft); font-size: 0.95rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="eyebrow">Claude Code Skill</span>
+    <!--MARKETING:hero-->
+    <h1>Turn an App Store rejection into a resubmission plan.</h1>
+    <p class="lede">
+      <!--MARKETING:lede-->
+      Point Claude Code at your rejected app. It captures the exact rejection
+      reason, researches the guideline, finds the real cause, fixes it, and walks
+      the resubmission back through review.
+    </p>
+    <div class="cta-row">
+      <a class="btn primary" href="https://github.com/delight0517/appstore-release-recovery-skill">View on GitHub</a>
+      <a class="btn" href="#install">Install</a>
+      <a class="btn" href="#how">How it works</a>
+    </div>
+    <div class="placeholder" style="margin-top:28px">
+      &lt;!--MARKETING:hero--&gt; &nbsp;/&nbsp; &lt;!--MARKETING:lede--&gt; &nbsp;—
+      final hero copy &amp; subhead to be dropped in here.
+    </div>
+  </div>
+</header>
+
+<section id="why">
+  <div class="wrap">
+    <h2>Most rejections are not bugs in your app</h2>
+    <!--MARKETING:why-->
+    <p>
+      They are the <em>submission</em> filled in wrong: screenshots from a
+      different app, review notes describing another product, a macOS build
+      carrying entitlements it never uses, a login wall with no demo account.
+      This skill encodes the diagnostic order so you stop guessing and stop
+      burning tokens clicking around App Store Connect.
+    </p>
+    <div class="placeholder">&lt;!--MARKETING:why--&gt; — expanded value narrative / social proof.</div>
+
+    <div class="grid">
+      <div class="card">
+        <span class="tag">4.3(a) Spam</span>
+        <h3>Suspect the submission first</h3>
+        <p>Verify screenshots and review notes actually belong to this app before touching code. Repeated resubmission risks the account.</p>
+      </div>
+      <div class="card">
+        <span class="tag">2.4.5 macOS</span>
+        <h3>Excess entitlements</h3>
+        <p>Prove an entitlement is unused with a grep procedure, remove it from both plists, ship a new build.</p>
+      </div>
+      <div class="card">
+        <span class="tag">2.3.8</span>
+        <h3>Accurate metadata</h3>
+        <p>Name / icon mismatch between the binary and the store listing.</p>
+      </div>
+      <div class="card">
+        <span class="tag">2.1 / 5.1.1(v)</span>
+        <h3>Demo account</h3>
+        <p>Login wall with no review credentials — the most common silent block.</p>
+      </div>
+      <div class="card">
+        <span class="tag">electron-builder</span>
+        <h3>MAS signing traps</h3>
+        <p>Provisioning profile extension, identity double-matching, missing installer certificate.</p>
+      </div>
+      <div class="card">
+        <span class="tag">tooling</span>
+        <h3>Token-saving snippets</h3>
+        <p>One-line JS for App Store Connect state checks and React-safe form filling. Screenshots are a last resort.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="step"><div class="n">1</div><div class="body"><p><strong>Capture the reason.</strong> Read the full rejection message from App Store Connect — by URL, not by clicking around.</p></div></div>
+    <div class="step"><div class="n">2</div><div class="body"><p><strong>Research the guideline.</strong> Pull the official clause text and real appeal cases from other developers. No guessing.</p></div></div>
+    <div class="step"><div class="n">3</div><div class="body"><p><strong>Classify the cause.</strong> Submission mistake vs. metadata vs. build/entitlements vs. missing demo account.</p></div></div>
+    <div class="step"><div class="n">4</div><div class="body"><p><strong>Fix.</strong> Apply the specific change — with the traps for that guideline already mapped.</p></div></div>
+    <div class="step"><div class="n">5</div><div class="body"><p><strong>Resubmit.</strong> Follow the fixed button order; you press the final submit.</p></div></div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <p>Clone into your Claude Code skills directory — it is detected automatically, no registration step:</p>
+    <pre>git clone https://github.com/delight0517/appstore-release-recovery-skill \
+  ~/.claude/skills/appstore-release-recovery</pre>
+    <p>Or scope it to one project:</p>
+    <pre>cd your-project
+git clone https://github.com/delight0517/appstore-release-recovery-skill \
+  .claude/skills/appstore-release-recovery</pre>
+    <p>Then verify in a Claude Code session:</p>
+    <pre>you  &gt; what skills are available?
+you  &gt; my app got rejected under Guideline 2.4.5 on macOS</pre>
+    <p>Full details — including the git-submodule setup — are in
+      <a href="https://github.com/delight0517/appstore-release-recovery-skill/blob/main/INSTALL.md">INSTALL.md</a>.</p>
+  </div>
+</section>
+
+<section id="use">
+  <div class="wrap">
+    <h2>Example conversation</h2>
+    <pre>you   &gt; My app got rejected under 2.4.5 on macOS — "includes the
+        com.apple.security.network.server entitlement but does not
+        appear to have matching functionality."
+
+claude &gt; Using the appstore-release-recovery skill.
+        1. Capturing the exact rejection text from App Store Connect...
+        2. Researching Guideline 2.4.5 and network.server rejections...
+        3. Checking whether your app actually listens for connections...
+           grep -rn "\.listen(|createServer|WebSocketServer" main/ src/
+        Found: only a standalone LAN-sync script uses .listen(); the
+        packaged app never spawns it. The entitlement is unused.
+        Fix: remove it from entitlements.mas.plist and
+        entitlements.mas.inherit.plist, rebuild, re-upload.</pre>
+    <p class="ko">한국어: "내 앱이 2.4.5로 반려됐어" 처럼 상황을 말하면 스킬이 로드되어
+      App Store Connect 확인 → 웹 조사 → 원인 분류 → 수정 → 재제출 순서로 진행합니다.
+      Apple 로그인, 최종 제출 버튼, 한글 샘플 입력은 사람이 합니다.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <!--MARKETING:footer-->
+    <p>
+      MIT licensed. Copyright &copy; 2026 GeunHu Kim (vivid_wave).<br />
+      <a href="https://github.com/delight0517/appstore-release-recovery-skill">github.com/delight0517/appstore-release-recovery-skill</a>
+    </p>
+    <div class="placeholder">&lt;!--MARKETING:footer--&gt; — tagline / links to portfolio / contact.</div>
+  </div>
+</footer>
+
+</body>
+</html>

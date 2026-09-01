@@ -172,22 +172,17 @@
 <header>
   <div class="wrap">
     <span class="eyebrow">Claude Code Skill</span>
-    <!--MARKETING:hero-->
-    <h1>Turn an App Store rejection into a resubmission plan.</h1>
+    <h1>Your app got rejected. Claude Code takes it from the reason to resubmission.</h1>
     <p class="lede">
-      <!--MARKETING:lede-->
-      Point Claude Code at your rejected app. It captures the exact rejection
-      reason, researches the guideline, finds the real cause, fixes it, and walks
-      the resubmission back through review.
+      When App Store or Mac App Store review rejects your build, this skill loads
+      automatically &mdash; capture the exact reason, research the guideline, fix
+      the real cause, rebuild, re-upload, resubmit. Clone it into
+      <code>~/.claude/skills/</code> and you&rsquo;re done. MIT, free.
     </p>
     <div class="cta-row">
-      <a class="btn primary" href="https://github.com/delight0517/appstore-release-recovery-skill">View on GitHub</a>
+      <a class="btn primary" href="https://github.com/delight0517/appstore-release-recovery-skill">Get the skill on GitHub &rarr;</a>
       <a class="btn" href="#install">Install</a>
       <a class="btn" href="#how">How it works</a>
-    </div>
-    <div class="placeholder" style="margin-top:28px">
-      &lt;!--MARKETING:hero--&gt; &nbsp;/&nbsp; &lt;!--MARKETING:lede--&gt; &nbsp;—
-      final hero copy &amp; subhead to be dropped in here.
     </div>
   </div>
 </header>
@@ -195,7 +190,6 @@
 <section id="why">
   <div class="wrap">
     <h2>Most rejections are not bugs in your app</h2>
-    <!--MARKETING:why-->
     <p>
       They are the <em>submission</em> filled in wrong: screenshots from a
       different app, review notes describing another product, a macOS build
@@ -203,7 +197,20 @@
       This skill encodes the diagnostic order so you stop guessing and stop
       burning tokens clicking around App Store Connect.
     </p>
-    <div class="placeholder">&lt;!--MARKETING:why--&gt; — expanded value narrative / social proof.</div>
+    <p>
+      It was built by a student developer running 10+ apps on the App Store, out
+      of the rejection patterns that kept coming back &mdash; 2.4.5 excess
+      entitlements, 4.3 &ldquo;spam&rdquo; that was really a screenshot mix-up,
+      electron-builder Mac App Store signing traps. Real case: a shipping macOS
+      app was auto-rejected under 2.4.5 for a
+      <code>com.apple.security.network.server</code> entitlement it never used.
+      Diagnosed, stripped, re-signed, rebuilt and resubmitted through this exact
+      flow &mdash; with one human confirmation at the end.
+    </p>
+    <p>
+      It does not promise approval &mdash; Apple decides that. It gets you to
+      <em>what to change and why</em>, fast.
+    </p>
 
     <div class="grid">
       <div class="card">
@@ -293,12 +300,14 @@ claude &gt; Using the appstore-release-recovery skill.
 
 <footer>
   <div class="wrap">
-    <!--MARKETING:footer-->
     <p>
+      Part of the <strong>vivid_wave</strong> toolchain &mdash; App Store release
+      automation by a student app developer.<br />
       MIT licensed. Copyright &copy; 2026 GeunHu Kim (vivid_wave).<br />
       <a href="https://github.com/delight0517/appstore-release-recovery-skill">github.com/delight0517/appstore-release-recovery-skill</a>
+      &nbsp;&middot;&nbsp;
+      <a href="https://github.com/delight0517">github.com/delight0517</a>
     </p>
-    <div class="placeholder">&lt;!--MARKETING:footer--&gt; — tagline / links to portfolio / contact.</div>
   </div>
 </footer>
 

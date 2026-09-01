@@ -1,7 +1,9 @@
 # appstore-release-recovery
 
-<!--MARKETING:hero-->
-<!-- One or two sentence hero pitch goes here. Provided separately by marketing. -->
+> **Your app got rejected. Claude Code takes it from the reason to resubmission.**
+> When review rejects your build, this skill loads automatically and runs a fixed
+> flow: capture the exact reason → research the guideline → fix the real cause →
+> rebuild → re-upload → resubmit.
 
 A [Claude Code](https://docs.claude.com/en/docs/claude-code) **skill** that turns
 an App Store / Mac App Store rejection into a fix-and-resubmit plan.
@@ -11,13 +13,25 @@ message from App Store Connect, research the guideline on the web, classify the
 real cause, apply the fix, and walk the resubmission back through review — in a
 fixed order, with the traps other developers hit already mapped out.
 
-<!--MARKETING:badges-->
-<!-- Shields / badges row (build, license, stars) goes here. -->
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![Claude Code](https://img.shields.io/badge/Claude%20Code-skill-8A63D2)
+![Platform](https://img.shields.io/badge/platform-App%20Store%20%2F%20Mac%20App%20Store-lightgrey)
+![Status](https://img.shields.io/badge/status-used%20in%20production-success)
 
 ## Why
 
-<!--MARKETING:why-->
-<!-- Longer "why this exists / who it is for" narrative goes here. -->
+Built by a student developer running 10+ apps on the App Store, out of the
+rejection patterns that kept coming back: 2.4.5 excess entitlements, 4.3 "spam"
+that was really a screenshot mix-up, electron-builder Mac App Store signing
+traps. Instead of researching from scratch each time, the answer — *which file to
+check, in what order* — is encoded here as a table and a set of checklists.
+
+Real case: a shipping macOS app was auto-rejected under Guideline 2.4.5 for a
+`com.apple.security.network.server` entitlement it never used. Diagnosed the
+unused entitlement, removed it from both plists, cleared three electron-builder
+MAS signing traps, rebuilt, re-uploaded and resubmitted — all through this flow,
+with one human confirmation at the end. It does not promise approval; Apple
+decides that.
 
 Most rejections are not bugs in the app — they are the *submission* filled in
 wrong: screenshots from a different app, review notes describing another product,

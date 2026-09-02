@@ -185,6 +185,77 @@ macOS entitlement file locations vary by build system:
 - **Flutter macOS:** `macos/Runner/*.entitlements` (both Release and
   DebugProfile)
 
+## 2-c. Guideline 2.1(a) (macOS) — sandboxed Electron app crashes on launch
+
+**Typical rejection message:** "We were unable to review the app as it
+crashed on launch on Mac running macOS <version>." with an attached crash log
+containing:
+```
+FATAL:mach_port_rendezvous.cc(276) bootstrap_check_in
+  <bundle-id>.MachPortRendezvousServer.<pid>: Permission denied (1100)
+```
+
+Real case: an Electron app, macOS build, crashed immediately under the Mac
+App Store sandbox but ran fine with `npm start` (unsandboxed) — so the crash
+was invisible in local dev and only reproduced in the actual MAS-signed build.
+
+- **Root cause:** inside the App Sandbox, Electron/Chromium needs to register
+  a `<bundle-id>.MachPortRendezvousServer` Mach service for internal IPC
+  (renderer/GPU process handshake). Registering that service requires the app
+  to belong to an `com.apple.security.application-groups` namespace — without
+  it, `bootstrap_check_in` is denied and the app dies before any window opens.
+- **How it got broken:** a prior fix for a 2.4.5 "excess entitlements"
+  rejection (see 2-b above) stripped entitlements down aggressively and
+  deleted `application-groups` along with the genuinely unused ones. Nothing
+  in the app actually reads/writes an app group *file* — the entitlement's
+  only purpose here is enabling the Mach service namespace, which is easy to
+  miss when auditing "what does this app group do."
+- **The value matters and is non-obvious:** the sandbox derives the allowed
+  Mach-service prefix from the app-group ID *with the team prefix stripped*.
+  So the entitlement array must contain the **team-prefixed form**:
+  `<TEAMID>.<bundle-id>` (e.g. `ABCDE12345.com.example.myapp`) — stripping
+  `ABCDE12345.` leaves `com.example.myapp`, which matches the
+  `<bundle-id>.MachPortRendezvousServer.*` service name. The Apple Developer
+  Portal UI *forces* new App Group IDs to start with `group.` (e.g.
+  `group.com.example.myapp`) — if you enter that form into the entitlements
+  plist, the crash is **not fixed**, because `group.com.example.myapp` doesn't
+  match the bundle-id prefix the sandbox expects. Registering the App Group
+  as `group.<bundle-id>` in the portal still works, though: once the
+  associated provisioning profile is generated, its entitlements include a
+  `<TEAMID>.*` wildcard alongside the literal `group.` ID, and that wildcard
+  is what authorizes the team-prefixed value you actually put in the plist.
+- **Fix:** add to both `entitlements.mas.plist` and
+  `entitlements.mas.inherit.plist` (the inherit/helper-process file needs it
+  too, or renderer/GPU child processes fail the same handshake):
+  ```xml
+  <key>com.apple.security.application-groups</key>
+  <array>
+    <string>TEAMID.com.example.bundleid</string>
+  </array>
+  ```
+  Then in the Developer Portal: enable App Groups capability on the App ID,
+  register the group as `group.com.example.bundleid`, and re-generate the
+  provisioning profile so it picks up the `TEAMID.*` wildcard. This is a
+  restricted entitlement, so a plain re-sign is not enough — profile
+  regeneration is required.
+- **Local verification is impossible for this one:** a build signed with a
+  *distribution* (MAS) provisioning profile that uses a restricted
+  entitlement like `application-groups` will refuse to launch on your own Mac
+  at all (`amfid: No matching profile found`, silent `exit 137`) — AMFI
+  enforces profile matching for restricted entitlements outside of Xcode's
+  managed run. Static checks are the only thing you can do before uploading:
+  ```bash
+  codesign -d --entitlements :- "YourApp.app" | grep -A3 application-groups
+  # confirm the array contains the team-prefixed value, not the group.* value
+  ```
+  Real functional verification only happens after upload, via TestFlight (or
+  App Review itself).
+- Don't conflate this with 2-b: that entitlement-trimming pass is exactly what
+  causes this crash if it goes one entitlement too far. When responding to a
+  2.4.5 rejection, only remove entitlements you've confirmed via `grep` are
+  functionally unused — don't remove `application-groups` on an Electron app
+  without checking whether Chromium's sandboxed IPC needs it.
+
 ## 2. If 4.3 Spam shows up — suspect the submission first
 
 In one real session two unrelated apps (a journaling app and a sleep-alarm app)

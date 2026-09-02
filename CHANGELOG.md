@@ -3,6 +3,19 @@
 All notable changes to this skill are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.1.0] - 2026-09-02
+
+### Added
+- Guideline 2.1(a) (macOS) case: sandboxed Electron app crashing on launch
+  with `mach_port_rendezvous ... bootstrap_check_in ... Permission denied`.
+  Root cause (missing `application-groups` entitlement for Chromium's
+  internal Mach IPC), the non-obvious team-prefix-vs-`group.`-prefix
+  requirement, the Developer Portal workaround to get the right wildcard, and
+  why this crash is impossible to reproduce locally (AMFI blocks distribution
+  profiles with restricted entitlements outside Xcode's managed run).
+- Explicit warning that this crash is a common regression from over-eager
+  2.4.5 entitlement trimming (2-b) — a caution note added there too.
+
 ## [1.0.0] - 2026-09-01
 
 ### Added

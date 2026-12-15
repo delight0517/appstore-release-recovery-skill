@@ -10,7 +10,28 @@ A skill is a directory containing a `SKILL.md` file with YAML frontmatter
 (`name` and `description`). Claude Code discovers it automatically — there is no
 registration step.
 
-## Option A — user-level (recommended)
+## Option 0 — plugin (recommended)
+
+This repository is also a plugin marketplace for Claude Code and Codex.
+
+Claude Code (v2.1.275 or later), inside a session:
+
+```
+/plugin install appstore-release-recovery --marketplace delight0517/appstore-release-recovery-skill
+```
+
+Codex:
+
+```bash
+git clone https://github.com/delight0517/appstore-release-recovery-skill
+codex plugin marketplace add ./appstore-release-recovery-skill
+```
+
+The plugin loads `skills/appstore-release-recovery/SKILL.md`. The root
+`SKILL.md` is the same file, kept so that the clone-based options below keep
+working. `scripts/check-skill-sync.sh` checks that the two match.
+
+## Option A — user-level
 
 ```bash
 git clone https://github.com/delight0517/appstore-release-recovery-skill \
@@ -79,6 +100,10 @@ The skill guides the process but a human does the sensitive steps:
   certificates — keep these outside the repo.
 
 ## 한국어
+
+- 플러그인 설치(권장): Claude Code 세션에서
+  `/plugin install appstore-release-recovery --marketplace delight0517/appstore-release-recovery-skill`,
+  Codex에서는 저장소를 클론한 뒤 `codex plugin marketplace add ./appstore-release-recovery-skill`.
 
 Claude Code 스킬은 `~/.claude/skills/<이름>/`(모든 프로젝트) 또는
 `<프로젝트>/.claude/skills/<이름>/`(해당 프로젝트)에 `SKILL.md`가 있는 디렉토리를

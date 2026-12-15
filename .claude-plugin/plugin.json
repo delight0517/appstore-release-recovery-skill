@@ -1,0 +1,14 @@
+{
+  "name": "appstore-release-recovery",
+  "displayName": "App Store Release Recovery",
+  "version": "1.2.0",
+  "description": "Turns an App Store / Mac App Store rejection into a fix-and-resubmit plan: capture the exact reason, research the guideline, classify the real cause, fix, resubmit.",
+  "author": {
+    "name": "GeunHu Kim (vivid_wave)",
+    "url": "https://github.com/delight0517"
+  },
+  "homepage": "https://github.com/delight0517/appstore-release-recovery-skill",
+  "repository": "https://github.com/delight0517/appstore-release-recovery-skill",
+  "license": "MIT",
+  "keywords": ["app-store", "app-review", "rejection", "ios", "macos", "electron", "flutter", "release"]
+}

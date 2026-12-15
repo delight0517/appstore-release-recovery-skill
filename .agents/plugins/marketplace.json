@@ -1,0 +1,12 @@
+{
+  "name": "delight0517-plugins",
+  "interface": { "displayName": "delight0517 plugins" },
+  "plugins": [
+    {
+      "name": "appstore-release-recovery",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "appstore-release-recovery",
+  "version": "1.2.0",
+  "description": "Turns an App Store / Mac App Store rejection into a fix-and-resubmit plan: capture the exact reason, research the guideline, classify the real cause, fix, resubmit.",
+  "author": {
+    "name": "GeunHu Kim (vivid_wave)",
+    "url": "https://github.com/delight0517"
+  },
+  "homepage": "https://github.com/delight0517/appstore-release-recovery-skill",
+  "repository": "https://github.com/delight0517/appstore-release-recovery-skill",
+  "license": "MIT",
+  "keywords": ["app-store", "app-review", "rejection", "ios", "macos", "release"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "App Store Release Recovery",
+        "defaultPrompt": [
+          "My app got rejected by App Store review. Help me find the real cause and resubmit.",
+          "Do a pre-submission check of my App Store metadata, screenshots and build."
+        ]
+      }
+    }
+  }
+}

@@ -3,6 +3,17 @@
 All notable changes to this skill are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.2.0] - 2026-12-15
+
+### Added
+- Claude Code plugin packaging: `.claude-plugin/plugin.json` and a
+  marketplace file (`.claude-plugin/marketplace.json`, marketplace
+  `delight0517-plugins`), so the skill installs with `/plugin install`.
+- Codex plugin packaging: root `plugin.json` (Agent Plugins format) and
+  `.agents/plugins/marketplace.json`.
+- `skills/appstore-release-recovery/SKILL.md`, the copy the plugins load, and
+  `scripts/check-skill-sync.sh` to keep it identical to the root `SKILL.md`.
+
 ## [1.1.0] - 2026-09-02
 
 ### Added

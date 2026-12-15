@@ -55,6 +55,35 @@ Covered guidelines and traps:
 
 ## Install
 
+### As a Claude Code plugin (recommended)
+
+Inside a Claude Code session (v2.1.275 or later):
+
+```
+/plugin install appstore-release-recovery --marketplace delight0517/appstore-release-recovery-skill
+```
+
+Or from your shell:
+
+```bash
+claude plugin marketplace add delight0517/appstore-release-recovery-skill
+claude plugin install appstore-release-recovery@delight0517-plugins
+```
+
+Update later with `claude plugin update appstore-release-recovery@delight0517-plugins`.
+
+### As a Codex plugin
+
+```bash
+git clone https://github.com/delight0517/appstore-release-recovery-skill
+codex plugin marketplace add ./appstore-release-recovery-skill
+```
+
+Then install **App Store Release Recovery** from the plugin directory. The
+Codex catalog lives in `.agents/plugins/marketplace.json`.
+
+### As a plain skill
+
 Clone into your Claude Code skills directory:
 
 ```bash

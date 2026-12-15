@@ -1,0 +1,15 @@
+{
+  "name": "delight0517-plugins",
+  "description": "Plugins by GeunHu Kim (delight0517) for indie app developers",
+  "owner": {
+    "name": "GeunHu Kim (vivid_wave)",
+    "url": "https://github.com/delight0517"
+  },
+  "plugins": [
+    {
+      "name": "appstore-release-recovery",
+      "source": "./",
+      "description": "Diagnose an App Store / Mac App Store rejection and drive it back to resubmission"
+    }
+  ]
+}
